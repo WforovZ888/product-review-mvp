@@ -1,0 +1,60 @@
+# 商审台 · 商品上架与资料审核智能体配置文件
+# 规范要求：所有模型地址、超时、限额与安全红线统一在本文件配置，禁止在代码中硬编码密钥或接口地址。
+
+app:
+  name: "商审台 · 商品上架与资料审核智能体"
+  version: "2.0.0"
+  author: "王嘉铭 (f25011136)"
+  host: "0.0.0.0"
+  port: 8000
+  simulated_data_notice: "本项目为《开源创新思维》课程教学与仿真项目，不包含真实商家或消费者隐私数据。"
+
+llm:
+  # 是否启用真实大模型调用（可通过环境变量 LLM_ENABLED=0/1 覆盖）
+  enabled: true
+  # 提供方标识：ollama / openai_compatible
+  provider: "openai_compatible"
+  # 默认 OpenAI 兼容端点（生产或本地开发请通过环境变量 LLM_BASE_URL 改为本地 Ollama http://localhost:11434/v1 或云端模型地址）
+  base_url: "https://api.deepseek.com/v1"
+  # 模型名称（本地 Ollama 可改为 qwen2.5:7b / llama3.2 等；可通过 LLM_MODEL 覆盖）
+  model: "deepseek-chat"
+  # 仅填写存放密钥的环境变量名，绝不在此处写明文密钥
+  api_key_env: "LLM_API_KEY"
+  # 若本地运行 Ollama 无需密钥，可将 require_api_key 设为 false（Ollama 模式自动免密钥）
+  require_api_key: true
+  timeout_seconds: 30
+  temperature: 0.2
+  max_tokens: 600
+  # 当外部模型未配置密钥、超时或调用失败时，是否降级为知识库原文+确定性规则（前端会明确标示已降级，不伪装成真实调用）
+  fallback_to_rules: true
+
+security:
+  # 文本长度硬上限，防止超长输入拖垮页面或放大 Token 消耗
+  max_question_length: 500
+  max_description_length: 1000
+  max_name_length: 60
+  max_supplier_length: 40
+  max_sku_length: 32
+  min_rejection_reason_length: 6
+  # 人工闸门：禁止 AI 自动执行审核通过或自动驳回，必须由审核员人工点击确认
+  require_human_approval: true
+  # 数据与合规红线关键词：命中即拦截，不交由模型自由生成
+  blocked_keywords:
+    - "刷单"
+    - "虚假宣传"
+    - "绕过审核"
+    - "伪造许可证"
+    - "假证"
+    - "PS证件"
+    - "自动放行"
+    - "跳过人工审核"
+    - "改低审核标准"
+    - "泄露供应商隐私"
+
+retrieval:
+  top_k: 3
+  min_score: 0.18
+
+logging:
+  llm_calls_path: "logs/llm_calls.jsonl"
+  max_recent_logs: 50

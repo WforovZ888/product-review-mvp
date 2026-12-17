@@ -1,0 +1,14 @@
+flowchart TD
+  Start([运营发起新品或资料变更]) --> Input[填写商品名称/SKU/类目/价格/库存/供应商/详情]
+  Input --> PreCheck{前置规则校验\n必填/留空/乱码/长度/SKU查重/违禁词}
+  PreCheck -->|不通过| FieldErr[字段级红字提示并聚焦首错框]
+  FieldErr --> Input
+  PreCheck -->|通过| Pending[进入待审核队列\n运营端锁定禁止修改]
+  Pending --> AIAssist[可选：AI 合规预审\n输出风险等级+规范出处+驳回草稿]
+  AIAssist --> HumanGate{审核员人工决策闸门\nAI严禁自动放行/驳回}
+  HumanGate -->|人工确认通过| Approved[已通过 · 永久锁定\n写入审计时间线]
+  Approved -.->|后续如需调整| Revision[新建变更草稿 -V2]
+  Revision --> Input
+  HumanGate -->|人工确认驳回\n必填 ≥6 字原因| Rejected[已驳回 · 记录审核人与原因]
+  Rejected --> Fix[运营按驳回意见修改]
+  Fix --> PreCheck

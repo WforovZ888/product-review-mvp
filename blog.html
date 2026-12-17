@@ -1,15 +1,226 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>从提交资料到审核闭环 · 商审台项目复盘</title>
-<style>
-:root{--ink:#172c2b;--muted:#536765;--paper:#f6f3ec;--card:#fffdf8;--brand:#173f3d;--accent:#e56f51;--line:#dedbd1}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#f4ddd5,transparent 28rem),var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.8}.nav{max-width:960px;margin:auto;padding:24px 20px;display:flex;justify-content:space-between;align-items:center}.brand{font-size:19px;font-weight:800;text-decoration:none;color:var(--ink)}.nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:14px}.hero{max-width:960px;margin:20px auto 0;padding:64px 56px;border-radius:32px;color:white;background:radial-gradient(circle at 92% 10%,rgba(229,111,81,.5),transparent 20rem),linear-gradient(145deg,#133a38,#25645f);box-shadow:0 20px 55px rgba(24,52,50,.16)}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;color:#f2a790;text-transform:uppercase}.hero h1{font-family:"Songti SC",serif;font-size:clamp(36px,6vw,60px);line-height:1.13;margin:20px 0 14px;letter-spacing:-.03em}.hero p{max-width:700px;color:rgba(255,255,255,.78);font-size:18px}.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}.meta span{padding:7px 11px;border:1px solid rgba(255,255,255,.18);border-radius:99px;background:rgba(255,255,255,.08);font-size:12px}.article{max-width:880px;margin:18px auto 70px}.section{margin-top:16px;padding:44px 48px;border:1px solid var(--line);border-radius:24px;background:rgba(255,253,248,.92);box-shadow:0 8px 24px rgba(32,51,49,.07)}h2{font-family:"Songti SC",serif;font-size:32px;line-height:1.3;margin:6px 0 18px}p{color:#405552;font-size:16px}.flow{display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:20px;border-radius:16px;background:#efeee7}.node{padding:8px 13px;border-radius:10px;background:#fff;font-weight:800;box-shadow:0 3px 10px rgba(23,44,43,.08)}.pending{color:#99631d;background:#f8e9c8}.approved{color:#27745a;background:#dcefe5}.rejected{color:#a94242;background:#f6dede}.arrow{color:var(--muted);font-size:12px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.cell{padding:18px;border-radius:15px;background:#f0efe8}.cell strong{color:#246f6a;font-family:monospace}.cell p{font-size:14px;margin:7px 0 0}.callout{padding:18px 20px;border-left:4px solid var(--accent);border-radius:0 14px 14px 0;background:#f0eee7}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.actions a{padding:10px 15px;border-radius:11px;text-decoration:none;font-weight:700;background:var(--brand);color:#fff}.actions .alt{background:transparent;color:var(--brand);border:1px solid var(--brand)}footer{max-width:960px;margin:auto;padding:24px 20px 40px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--muted);font-size:12px}@media(max-width:700px){.hero,.section{padding:28px 22px;border-radius:20px}.grid{grid-template-columns:1fr}.nav{align-items:flex-start}.nav nav{display:grid;gap:5px;text-align:right}.meta{display:grid}}
-</style></head><body>
-<header class="nav"><a class="brand" href="./index.html">商审台 · Listing Review Studio</a><nav><a href="./index.html">在线演示</a><a href="https://github.com/WforovZ888/product-review-mvp">项目源码</a></nav></header>
-<main><section class="hero"><div class="eyebrow">PROJECT NOTES · 开源创新思维</div><h1>从“提交资料”到“审核闭环”</h1><p>我如何用原生 JavaScript 设计一个可运行、可追溯的商品上架审核工具。</p><div class="meta"><span>王嘉铭 · f25011136</span><span>商品上架与资料审核</span><span>HTML / CSS / JavaScript</span></div></section>
-<article class="article">
-<section class="section"><div class="eyebrow">BACKGROUND</div><h2>为什么需要审核流程</h2><p>商品上架涉及名称、价格、库存、供应商、图片和详情说明。资料散落在聊天与表格中时，容易出现版本混乱、驳回原因丢失和修改后重复出错等问题。</p><p>因此，我把项目从一个商品列表扩展为完整协作流程：运营创建资料、提交审核，审核人员查看详情并给出结论，驳回后修改重提，所有操作写入审计时间线。</p></section>
-<section class="section"><div class="eyebrow">STATE MACHINE</div><h2>用状态机约束协作</h2><div class="flow"><span class="node">草稿</span><span class="arrow">提交 →</span><span class="node pending">待审核</span><span class="arrow">通过 →</span><span class="node approved">已通过</span><span class="arrow">驳回 →</span><span class="node rejected">已驳回</span><span class="arrow">修改后重提 ↺</span></div><p>待审核商品锁定，避免审核对象中途变化；驳回必须填写原因；审核通过后资料锁定，保证展示内容与审核结论一致。</p></section>
-<section class="section"><div class="eyebrow">ARCHITECTURE</div><h2>业务规则与界面分离</h2><div class="grid"><div class="cell"><strong>state.js</strong><p>创建、校验、状态流转、驳回原因、审计记录和统计。</p></div><div class="cell"><strong>app.js</strong><p>页面渲染、事件绑定、图片预览与 localStorage 持久化。</p></div><div class="cell"><strong>Node Test</strong><p>独立测试提交、驳回、修改重提、通过和统计规则。</p></div></div></section>
-<section class="section"><div class="eyebrow">QUALITY</div><h2>完整性与留痕</h2><p>系统检查名称、编码、分类、价格、库存、供应商和详情说明。提交前不满足最低条件会被阻止，审核人员仍可根据业务质量驳回。</p><div class="callout"><strong>4 项自动测试全部通过</strong><br><code>node --test tests/state.test.mjs</code></div><p>界面支持搜索筛选、资料完整度、响应式布局、键盘焦点和审核时间线，让工具真正对应业务约束。</p></section>
-<section class="section"><div class="eyebrow">DELIVERY</div><h2>从项目到公网演示</h2><p>项目采用无构建依赖的静态架构，直接部署到 GitHub Pages。演示数据只保存在当前浏览器，不包含真实商品或个人信息。</p><div class="actions"><a href="./index.html">打开在线演示</a><a class="alt" href="https://github.com/WforovZ888/product-review-mvp">查看项目源码</a></div></section>
-<section class="section"><h2>项目收获</h2><p>一个业务工具的核心不只是把字段做出来，而是把角色、状态、权限和异常路径设计清楚。“待审核时锁定”“驳回必须填写原因”“每次操作可追溯”这些规则，决定了它是否能真正用于协作。</p></section>
-</article></main><footer><span>商审台 · 商品上架与资料审核</span><span>MIT License · 王嘉铭</span></footer></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>从提交资料到 AI 辅助审核闭环 · 商审台项目复盘</title>
+  <style>
+    :root{--ink:#172c2b;--muted:#536765;--paper:#f6f3ec;--card:#fffdf8;--brand:#173f3d;--accent:#e56f51;--line:#dedbd1}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at 90% 0,#f4ddd5,transparent 28rem),var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.8}
+    .nav{max-width:960px;margin:auto;padding:24px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .brand{font-size:19px;font-weight:800;text-decoration:none;color:var(--ink)}
+    .nav a{color:var(--muted);text-decoration:none;margin-left:16px;font-size:14px;font-weight:600}
+    .nav a:hover{color:var(--brand)}
+    .hero{max-width:960px;margin:12px auto 0;padding:56px 52px;border-radius:30px;color:#fff;background:radial-gradient(circle at 92% 10%,rgba(229,111,81,.5),transparent 20rem),linear-gradient(145deg,#133a38,#25645f);box-shadow:0 20px 55px rgba(24,52,50,.16)}
+    .eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;color:#e56f51;text-transform:uppercase}
+    .hero .eyebrow{color:#f2a790}
+    .hero h1{font-family:"Songti SC",serif;font-size:clamp(30px,5vw,52px);line-height:1.15;margin:18px 0 14px;letter-spacing:-.025em}
+    .hero p{max-width:720px;color:rgba(255,255,255,.84);font-size:17px;margin:0}
+    .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+    .meta span{padding:6px 12px;border:1px solid rgba(255,255,255,.2);border-radius:99px;background:rgba(255,255,255,.08);font-size:12px}
+    .article{max-width:920px;margin:18px auto 72px;padding:0 16px}
+    .section{margin-top:16px;padding:40px 44px;border:1px solid var(--line);border-radius:24px;background:rgba(255,253,248,.94);box-shadow:0 8px 24px rgba(32,51,49,.07)}
+    h2{font-family:"Songti SC",serif;font-size:28px;line-height:1.3;margin:6px 0 16px}
+    h3{font-size:17px;margin:20px 0 8px;color:var(--brand)}
+    p,li{color:#405552;font-size:15.5px}
+    ul,ol{padding-left:22px}
+    .flow-diagram{padding:20px;border-radius:16px;background:#efeee7;display:grid;gap:12px}
+    .flow-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .branch-box{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px}
+    .branch-card{padding:14px 16px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+    .node{display:inline-block;padding:6px 12px;border-radius:10px;background:#fff;font-weight:800;font-size:13px;box-shadow:0 3px 10px rgba(23,44,43,.08)}
+    .pending{color:#99631d;background:#f8e9c8}
+    .approved{color:#27745a;background:#dcefe5}
+    .rejected{color:#a94242;background:#f6dede}
+    .arrow{color:var(--muted);font-size:12px;font-weight:700}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+    .cell{padding:18px;border-radius:15px;background:#f0efe8}
+    .cell strong{color:#246f6a;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+    .cell p{font-size:14px;margin:7px 0 0}
+    pre{margin:14px 0;padding:16px 18px;border-radius:14px;background:#162928;color:#eef4f2;overflow-x:auto;font-size:13px;line-height:1.6}
+    code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+    th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+    th{background:#f0efe8;color:var(--brand)}
+    .callout{padding:16px 20px;border-left:4px solid var(--accent);border-radius:0 14px 14px 0;background:#f0eee7;margin:14px 0}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+    .actions a{padding:10px 16px;border-radius:11px;text-decoration:none;font-weight:700;background:var(--brand);color:#fff;font-size:14px}
+    .actions .alt{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+    footer{max-width:960px;margin:auto;padding:24px 20px 44px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px}
+    footer a{color:var(--brand);text-decoration:none}
+    @media(max-width:720px){.hero,.section{padding:26px 20px;border-radius:20px}.grid,.branch-box{grid-template-columns:1fr}.nav{flex-direction:column;align-items:flex-start}.nav nav a{margin:0 14px 0 0}}
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="./index.html">商审台 · Listing Review Studio</a>
+    <nav>
+      <a href="./index.html">在线演示</a>
+      <a href="https://github.com/WforovZ888/product-review-mvp" target="_blank" rel="noopener noreferrer">项目源码</a>
+      <a href="https://github.com/WforovZ888" target="_blank" rel="noopener noreferrer">GitHub 主页</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">TECHNICAL BLOG · 开源创新思维综合项目复盘</div>
+      <h1>从“表单提交”到“AI 辅助审核闭环”：商审台架构设计与互测迭代实录</h1>
+      <p>记录我在《开源创新思维》课程中，如何从第一版纯前端原型出发，通过互测缺陷复盘补齐大模型合规预审、知识库有出处问答、安全红线拦截与人工确认闸门。</p>
+      <div class="meta">
+        <span>作者：王嘉铭（f25011136）</span>
+        <span>发布日期：2026-12-17</span>
+        <span>选题：商品上架与资料审核</span>
+        <span>技术栈：HTML/JS + FastAPI + LLM + Pytest</span>
+      </div>
+    </section>
+
+    <article class="article">
+      <section class="section">
+        <div class="eyebrow">01 · BACKGROUND</div>
+        <h2>为什么商品上架最容易“反复打回”？</h2>
+        <p>在中小电商团队的商品上架场景中，运营人员需要收集商品名称、唯一 SKU、类目、价格、库存、供应商、主图及详情说明，并提交给审核人员核查资质与宣传合规。如果资料散落在微信群和表格里，通常会暴露三个真实痛点：</p>
+        <ul>
+          <li><strong>口径混乱与版本漂移</strong>：审核员刚看完一版资料，运营又顺手改了价格或文案，导致“审的不是上的”。</li>
+          <li><strong>驳回理由含糊</strong>：一句“资料不行”发回微信群，运营不知道缺许可证编号还是缺保质期，平均返工 2 次以上。</li>
+          <li><strong>无留痕难追责</strong>：谁在什么时候改了资料、谁批准了上架、为什么放行，事后完全查不到记录。</li>
+        </ul>
+        <p>因此，我设计并实现了「商审台」，把商品上架变成一条<strong>“规则预检 → 提交锁定 → AI 合规预审（草稿）→ 审核员人工确认 → 全链路审计留痕”</strong>的完整闭环。</p>
+      </section>
+
+      <section class="section">
+        <div class="eyebrow">02 · STATE MACHINE</div>
+        <h2>用分支状态机与“人工闸门”锁死协作边界</h2>
+        <p>第一版博客里我把状态排成了单行箭头，容易让人误以为“已通过还能被驳回”。实际上，状态流转是严格的分支结构，<strong>已通过是终态锁定</strong>：</p>
+        <div class="flow-diagram">
+          <div class="flow-row">
+            <span class="node">草稿（draft）</span>
+            <span class="arrow">运营提交校验通过 →</span>
+            <span class="node pending">待审核（pending · 资料锁定）</span>
+            <span class="arrow">AI 仅出预审建议，审核员人工决策 ↓</span>
+          </div>
+          <div class="branch-box">
+            <div class="branch-card">
+              <span class="node approved">分支 A：已通过（approved · 永久锁定）</span>
+              <p style="margin:8px 0 0;font-size:13px;">不可直接覆盖修改；若需调整信息，点击“新建变更草稿”生成 <code>-V2</code> 新草稿重新提审。</p>
+            </div>
+            <div class="branch-card">
+              <span class="node rejected">分支 B：已驳回（rejected · 必填 ≥6 字原因）</span>
+              <p style="margin:8px 0 0;font-size:13px;">运营根据驳回原因整改后，可再次提交回到 <strong>待审核</strong>，全过程写入审计时间线。</p>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>核心设计原则（人工闸门）</strong>：AI 审核助手可以提示类目资质缺口、生成驳回理由草稿，但<strong>绝不允许模型自动通过或自动驳回商品</strong>，最终责任始终落在审核人员的人工确认点击上。
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="eyebrow">03 · ARCHITECTURE</div>
+        <h2>双层架构：纯前端可演示 + FastAPI 真实大模型后端</h2>
+        <p>为了让项目既能在 GitHub Pages 一键公网访问，又能满足课程对“真实大模型调用 + 统一接口规范 + 调用日志审计”的工程要求，我把系统拆成了前后端解耦结构：</p>
+        <div class="grid">
+          <div class="cell">
+            <strong>state.js / app.js</strong>
+            <p>纯业务状态机、防乱码/防重校验、IME 友好搜索、角色隔离与 AI 审核助手交互界面。</p>
+          </div>
+          <div class="cell">
+            <strong>server/ + config.yaml</strong>
+            <p>FastAPI 统一返回结构、配置外置（禁硬编码密钥）、Ollama / OpenAI 兼容端点调用与 JSONL 审计日志。</p>
+          </div>
+          <div class="cell">
+            <strong>tests/ + harness/</strong>
+            <p>10 项 Node 单元测试 + 9 项 pytest 接口测试 + 22 条固定评估集（Harness）自动回归。</p>
+          </div>
+        </div>
+        <h3>关键代码片段 1：统一响应结构与配置外置</h3>
+        <pre><code># 所有对外接口严格遵循统一结构，方便前端与自动化测试稳定消费
+def ok_response(data):
+    return {"ok": True, "data": data, "error": None}
+
+def error_response(code: str, msg: str, status_code: int = 400):
+    return JSONResponse(
+        status_code=status_code,
+        content={"ok": False, "data": None, "error": {"code": code, "msg": msg}},
+    )</code></pre>
+        <h3>关键代码片段 2：安全红线拦截与资料外拒答</h3>
+        <pre><code># 1. 命中刷单/伪造许可证/绕过审核等红线关键词立即拦截并写入 logs/llm_calls.jsonl
+hit_redline = check_security_redline(cleaned, config)
+if hit_redline:
+    return {"refused": True, "blocked": True, "citations": [KB_03_2], ...}
+
+# 2. 检索商品上架规范知识库；相关性低于阈值直接拒答且不附无关出处
+snippets = retrieve_policy_snippets(cleaned, top_k=3, min_score=0.18)
+if not snippets:
+    return {"refused": True, "blocked": False, "citations": [], ...}</code></pre>
+      </section>
+
+      <section class="section">
+        <div class="eyebrow">04 · PEER REVIEW FIXES</div>
+        <h2>互测缺陷复盘：如何逐条修复 5 个真实问题</h2>
+        <p>在 2026-12-14 的同学互测（测试人：余鹏飞）中，第一版纯前端原型在 17 条用例中通过 13 条、不通过 4 条，暴露了 5 个非常有价值的缺陷。我在 v2.0 中完成了全部整改：</p>
+        <table>
+          <thead>
+            <tr>
+              <th>缺陷编号</th>
+              <th>原问题（互测发现）</th>
+              <th>v2.0 整改措施</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>D1 / D2</strong></td>
+              <td>无大模型调用与规范问答入口（M3/M4 四条不通过）</td>
+              <td>新增 FastAPI 后端与“AI 审核助手”页面，接入 Ollama / OpenAI 兼容模型做合规预审与有出处问答，落盘 <code>logs/llm_calls.jsonl</code> 并在页面同框展示请求号与耗时。</td>
+            </tr>
+            <tr>
+              <td><strong>D3</strong></td>
+              <td>乱码/纯符号（如 <code>!!!@@@###</code>）可通过校验提交</td>
+              <td>前后端同步新增 <code>hasReadableText()</code> 校验，拒绝纯符号名称、供应商与无意义详情，并增加违禁绝对化宣传词拦截与 SKU 查重。</td>
+            </tr>
+            <tr>
+              <td><strong>D4</strong></td>
+              <td>商品详情无字数上限（1200+ 字直接提交）</td>
+              <td>强制限制详情 20–1000 字（名称 ≤60 字、供应商 ≤40 字），并在表单实时显示字数计数。</td>
+            </tr>
+            <tr>
+              <td><strong>D5</strong></td>
+              <td>校验失败只弹 toast，字段无红字提示</td>
+              <td>修复 <code>persistFromForm()</code> 执行顺序：先渲染每个出错字段下方的红字提示并自动聚焦首个错误框，再阻止提交；同时修复价格/库存留空默认变 0 的漏洞。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section">
+        <div class="eyebrow">05 · VERIFICATION</div>
+        <h2>自动化测试与透明局限说明</h2>
+        <div class="callout">
+          <strong>全量验证命令（本地已实测全绿）</strong><br />
+          <code>node --test tests/state.test.mjs</code>（10/10 通过）<br />
+          <code>pytest -q</code>（9/9 通过）<br />
+          <code>python harness/run_eval.py</code>（22/22 固定评估集通过）<br />
+          <code>python scripts/verify_agent.py</code>（6/6 端到端检查通过）
+        </div>
+        <p><strong>已知局限（如实说明）</strong>：本项目为课程仿真系统，演示数据仅存于浏览器 <code>localStorage</code>，未对接真实 ERP/电商生产库；GitHub Pages 静态演示站默认不含后端进程，如需体验完整 FastAPI 大模型调用与 JSONL 日志，请按 README 在本地运行 <code>uvicorn server.main:app --port 8000</code> 或在“AI 审核助手”页面配置本地 Ollama / 兼容 API 端点。</p>
+        <div class="actions">
+          <a href="./index.html">打开在线演示</a>
+          <a class="alt" href="https://github.com/WforovZ888/product-review-mvp" target="_blank" rel="noopener noreferrer">查看 GitHub 仓库</a>
+          <a class="alt" href="https://github.com/WforovZ888/product-review-mvp/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">查看 MIT 许可证</a>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="eyebrow">06 · TAKEAWAYS</div>
+        <h2>课程收获：工程思维与开源协作意识</h2>
+        <p>从 v1.0 到 v2.0 最大的收获不是多写了几个页面，而是真正体会到“同学互测”和“开源工程规范”的价值：自己测的时候总觉得“功能能跑就行”，直到别人输入乱码、粘贴 1200 字长文、核验调用日志时，才真正看清业务边界和安全红线在哪里。把规则写进代码、把配置抽进 <code>config.yaml</code>、把局限写进 README，才是对使用者负责的开源项目。</p>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <span>商审台 · 商品上架与资料审核智能体 · 2026-12-17</span>
+    <span><a href="./index.html">返回应用</a> · <a href="https://github.com/WforovZ888/product-review-mvp/blob/main/LICENSE">MIT License</a> · 王嘉铭（f25011136）</span>
+  </footer>
+</body>
+</html>

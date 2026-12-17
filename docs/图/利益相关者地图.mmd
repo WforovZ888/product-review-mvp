@@ -1,0 +1,7 @@
+flowchart LR
+  Sponsor[林致远 · 商品运营总监\nBuyer / 预算与验收签字] --> Core[商审台\n商品上架与资料审核智能体]
+  Compliance[周明霞 · 品控与合规经理\n一票否决 / 禁限词与人工闸门] --> Core
+  IT[许浩 · 信息部负责人\n部署边界 / config.yaml / 日志安全] --> Core
+  Ops[陈思琪等 40 名商品运营\n一线提交者 / 提效主力] --> Core
+  Reviewer[赵磊等 6 名合规审核员\n人工审核终审人 / 核心受益方] --> Core
+  Core --> CS[孙悦 · 客服与售后主管\n下游接收方 / 减少图文不符客诉]

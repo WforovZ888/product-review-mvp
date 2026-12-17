@@ -1,0 +1,17 @@
+[
+  {"evidence_id": "EV-01", "role_type": "问题提出人/合规", "interviewee": "陈思琪 / 周明霞", "duration_min": 40, "finding": "10月大促挂耳咖啡在待审期间被运营私自改文案混入极限词，上线14小时被平台下架扣分。", "impact": "待审核与已通过状态必须强制锁定并全链路留痕"},
+  {"evidence_id": "EV-02", "role_type": "业务负责人(Buyer)", "interviewee": "林致远", "duration_min": 35, "finding": "40名商品运营月均提报约45单/人，月总量1,800单，大促高峰月可达2,700单。", "impact": "作为报价包Token、OCR与ROI测算的唯一业务量源头"},
+  {"evidence_id": "EV-03", "role_type": "一线审核员", "interviewee": "赵磊", "duration_min": 45, "finding": "抽查10月200份提报单，首次通过仅108份（54%），92份被打回返工。", "impact": "建立54%首次通过率现状基线"},
+  {"evidence_id": "EV-04", "role_type": "问题提出人", "interviewee": "陈思琪", "duration_min": 40, "finding": "跟单实测5件新品提报平均耗时36分钟，其中近一半时间在微信群问类目要求与补漏项。", "impact": "建立36分钟/单运营耗时基线"},
+  {"evidence_id": "EV-05", "role_type": "问题提出人", "interviewee": "陈思琪", "duration_min": 40, "finding": "被驳回商品平均往返1.9次，主因是审核员常只回“资质不全”，未写明具体缺失项。", "impact": "驳回原因必须≥6字且明确整改动作"},
+  {"evidence_id": "EV-06", "role_type": "一线审核员", "interviewee": "赵磊", "duration_min": 45, "finding": "审核员人工初核平均12分钟/单，核对必填项、类目资质与手写驳回意见占6分钟。", "impact": "建立12分钟/单审核耗时基线，驱动AI合规预审功能"},
+  {"evidence_id": "EV-07", "role_type": "风险/合规负责人", "interviewee": "周明霞", "duration_min": 40, "finding": "曾出现审核通过后被原地改价改图，导致线上页面与归档审核快照不一致。", "impact": "已通过商品永久锁定，变更必须走新建变更草稿"},
+  {"evidence_id": "EV-08", "role_type": "一线审核员", "interviewee": "赵磊", "duration_min": 45, "finding": "希望AI自动标出乱码、违禁词与食品/3C缺失要素并生成驳回草稿，但终审必须由审核员点击。", "impact": "确定AI预审+一键填入驳回草稿交互"},
+  {"evidence_id": "EV-09", "role_type": "风险/合规负责人", "interviewee": "周明霞", "duration_min": 40, "finding": "一票否决红线：严禁AI自动放行或自动驳回商品；刷单、伪造证件类请求必须立即拦截留痕。", "impact": "代码强制人工确认闸门与安全红线拦截"},
+  {"evidence_id": "EV-10", "role_type": "技术/系统负责人", "interviewee": "许浩", "duration_min": 35, "finding": "商品主图与资质原件需留存企业云；大模型仅传输脱敏商品文本调云端API。", "impact": "决定采用混合部署方案，排除纯公有云与本地自建GPU"},
+  {"evidence_id": "EV-11", "role_type": "问题提出人", "interviewee": "陈思琪", "duration_min": 40, "finding": "新员工每周在群里重复询问类目资质、图片大小与流转规则十余次。", "impact": "构建KB-01～KB-04有出处规范问答助手"},
+  {"evidence_id": "EV-12", "role_type": "技术/系统负责人", "interviewee": "许浩", "duration_min": 35, "finding": "模型地址、超时与红线词必须放config.yaml，禁止写死API Key，每次调用需落盘JSONL日志。", "impact": "落地config.yaml、统一响应envelope与logs/llm_calls.jsonl"},
+  {"evidence_id": "EV-13", "role_type": "下游接收者", "interviewee": "孙悦", "duration_min": 30, "finding": "近3个月4起图文/质保不符客诉，每起复盘耗时超2小时且难以定位责任环节。", "impact": "要求详情包含规格售后并完整记录审计时间线"},
+  {"evidence_id": "EV-14", "role_type": "业务负责人(Buyer)", "interviewee": "林致远", "duration_min": 35, "finding": "首期预算控制在20万元以内、希望约半年回本，先覆盖5大类目不做老ERP深度改造。", "impact": "约束首期范围与19.23万元报价边界"},
+  {"evidence_id": "EV-15", "role_type": "技术/系统负责人", "interviewee": "许浩", "duration_min": 35, "finding": "提报高峰在上午10点前，峰值并发15–20单，2台4核8G应用服务器足够且无需GPU。", "impact": "指导部署配置单与月3,600单扩容触发线"}
+]
