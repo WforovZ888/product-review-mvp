@@ -9,6 +9,7 @@
 - GitHub 主页：https://github.com/WforovZ888
 - 项目仓库：https://github.com/WforovZ888/product-review-mvp
 - 在线演示：https://wforovz888.github.io/product-review-mvp/
+- 技术博客（CSDN）：https://blog.csdn.net/WforovZ/article/details/172792295 （主页：https://blog.csdn.net/WforovZ ）
 - 技术博客（项目页）：https://wforovz888.github.io/product-review-mvp/blog.html
 - 互测搭档：余鹏飞（f25011143）
 
@@ -29,7 +30,7 @@
 ## 需本人手动收尾的事项
 
 - [ ] 将本仓库最新 v2.0 代码推送至 GitHub（`git push origin main`）并补填仓库 About 的 Website 与 Topics
-- [ ] 将 `docs/CSDN技术博客发布稿.md` 发布到 CSDN（或公众号）并在课程表格 `G37` 回填链接
+- [x] 将 `docs/CSDN技术博客发布稿.md` 发布到 CSDN（已发布：`https://blog.csdn.net/WforovZ/article/details/172792295`），请将 `https://blog.csdn.net/WforovZ` 回填至课程表格 `G37`
 - [ ] 完成**开源认知考核**并在课程表格 `I37` 用 WPS 嵌入证明截图
 - [ ] 本人按 `docs/测试报告/实测与截图打卡指南.md` 实测并截图填入《自测报告》与《互测报告》，完成本人与余鹏飞手写签字后提交 `测试报告_f25011136_王嘉铭`
 - [ ] 在余鹏飞的互测报告（`互测报告_f2501143_余鹏飞_王嘉铭.docx`）末尾核对并手写签字确认

@@ -23,6 +23,7 @@
 ## 二、在线部署与交付链接
 
 - **公网静态演示（GitHub Pages）**：https://wforovz888.github.io/product-review-mvp/
+- **CSDN 技术博客**：https://blog.csdn.net/WforovZ/article/details/172792295 （博客主页：https://blog.csdn.net/WforovZ ）
 - **项目技术复盘页**：https://wforovz888.github.io/product-review-mvp/blog.html
 - **GitHub 项目仓库**：https://github.com/WforovZ888/product-review-mvp
 - **本地完整版（含 FastAPI 后端与真实大模型调用）**：`http://127.0.0.1:8000`（Swagger API 文档：`http://127.0.0.1:8000/docs`）
