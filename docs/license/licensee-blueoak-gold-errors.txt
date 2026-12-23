@@ -1,0 +1,318 @@
+@netflix/nerror@1.1.3
+  NOT APPROVED
+  Terms: MIT
+  Repository: https://github.com/Netflix/nerror
+  Homepage: https://github.com/Netflix/nerror
+  Author: None listed
+  Contributors: None listed
+
+@nodelib/fs.scandir@2.1.5
+  NOT APPROVED
+  Terms: MIT
+  Repository: https://github.com/nodelib/nodelib/tree/master/packages/fs/fs.scandir
+  Homepage: None listed
+  Author: None listed
+  Contributors: None listed
+
+@nodelib/fs.stat@2.0.5
+  NOT APPROVED
+  Terms: MIT
+  Repository: https://github.com/nodelib/nodelib/tree/master/packages/fs/fs.stat
+  Homepage: None listed
+  Author: None listed
+  Contributors: None listed
+
+@nodelib/fs.walk@1.2.8
+  NOT APPROVED
+  Terms: MIT
+  Repository: https://github.com/nodelib/nodelib/tree/master/packages/fs/fs.walk
+  Homepage: None listed
+  Author: None listed
+  Contributors: None listed
+
+@xmldom/xmldom@0.9.12
+  NOT APPROVED
+  Terms: MIT
+  Repository: git://github.com/xmldom/xmldom.git
+  Homepage: https://github.com/xmldom/xmldom
+  Author: None listed
+  Contributors: None listed
+
+ansi@0.3.1
+  NOT APPROVED
+  Terms: MIT
+  Repository: git://github.com/TooTallNate/ansi.js.git
+  Homepage: None listed
+  Author: Nathan Rajlich <nathan@tootallnate.net> (http://tootallnate.net)
+  Contributors: None listed
+
+assert-plus@1.0.0
+  NOT APPROVED
+  Terms: MIT
+  Repository: https://github.com/mcavage/node-assert-plus.git
+  Homepage: None listed
+  Author: Mark Cavage <mcavage@gmail.com>
+  Contributors: None listed
+
+base64-js@1.5.1
+  NOT APPROVED
+  Terms: MIT
+  Repository: git://github.com/beatgammit/base64-js.git
+  Homepage: https://github.com/beatgammit/base64-js
+  Author: T. Jameson Little <t.jameson.little@gmail.com>
+  Contributors: None listed
+
+bplist-parser@0.5.0
+  NOT APPROVED
+  Terms: MIT
+  Repository: https://github.com/joeferner/node-bplist-parser.git
+  Homepage: https://github.com/joeferner/node-bplist-parser
+  Author: Joe Ferner <joe.ferner@nearinfinity.com>
+  Contributors:
+    Brett Zamir
+
+braces@3.0.3
+  NOT APPROVED
+  Terms: MIT
+  Repository: micromatch/braces
+  Homepage: https://github.com/micromatch/braces
+  Author: Jon Schlinkert (https://github.com/jonschlinkert)
+  Contributors:
+    Brian Woodward (https://twitter.com/doowb)
+    Elan Shanker (https://github.com/es128)
+    Eugene Sharygin (https://github.com/eush77)
+    hemanth.hm (http://h3manth.com)
+    Jon Schlinkert (http://twitter.com/jonschlinkert)
+
+dedent@0.7.0
+  NOT APPROVED
+  Terms: MIT
+  Repository: git://github.com/dmnd/dedent.git
+  Homepage: https://github.com/dmnd/dedent
+  Author: Desmond Brand <dmnd@desmondbrand.com> (http://desmondbrand.com)
+  Contributors: None listed
+
+elementtree@0.1.7
+  NOT APPROVED
+  Terms: Apache-2.0
+  Repository: git://github.com/racker/node-elementtree.git
+  Homepage: https://github.com/racker/node-elementtree
+  Author: Rackspace US, Inc.
+  Contributors:
+    Paul Querna <paul.querna@rackspace.com>
+    Tomaz Muraus <tomaz.muraus@rackspace.com>
+
+endent@2.1.0
+  NOT APPROVED
+  Terms: MIT
+  Repository: git://github.com/ZhouHansen/endent.git
+  Homepage: https://github.com/ZhouHansen/endent#readme
+  Author: zhouhancheng <z308114274@gmail.com>
+  Contributors: None listed
+
+extsprintf@1.4.1
+  NOT APPROVED
+  Terms: MIT
+  Repository: https://github.com/davepacheco/node-extsprintf.git
+  Homepage: None listed
+  Author: None listed
+  Contributors: None listed
+
+fast-glob@3.3.3
+  NOT APPROVED
+  Terms: MIT
+  Repository: mrmlnc/fast-glob
+  Homepage: None listed
+  Author: Denis Malinochkin (https://mrmlnc.com)
+  Contributors: None listed
+
+fast-json-parse@1.0.3
+  NOT APPROVED
+  Terms: MIT
+  Repository: git+https://github.com/mcollina/fast-json-parse.git
+  Homepage: https://github.com/mcollina/fast-json-parse#readme
+  Author: Matteo Collina <hello@matteocollina.com>
+  Contributors: None listed
+
+fastq@1.20.1
+  NOT APPROVED
+  Terms: ISC
+  Repository: git+https://github.com/mcollina/fastq.git
+  Homepage: https://github.com/mcollina/fastq#readme
+  Author: Matteo Collina <hello@matteocollina.com>
+  Contributors: None listed
+
+fill-range@7.1.1
+  NOT APPROVED
+  Terms: MIT
+  Repository: jonschlinkert/fill-range
+  Homepage: https://github.com/jonschlinkert/fill-range
+  Author: Jon Schlinkert (https://github.com/jonschlinkert)
+  Contributors:
+    Edo Rivai (edo.rivai.nl)
+    Jon Schlinkert (http://twitter.com/jonschlinkert)
+    Paul Miller (paulmillr.com)
+    Rouven Weßling (www.rouvenwessling.de)
+    (https://github.com/wtgtybhertgeghgtwtg)
+
+glob-parent@5.1.2
+  NOT APPROVED
+  Terms: ISC
+  Repository: gulpjs/glob-parent
+  Homepage: None listed
+  Author: Gulp Team <team@gulpjs.com> (https://gulpjs.com/)
+  Contributors:
+    Elan Shanker (https://github.com/es128)
+    Blaine Bublitz <blaine.bublitz@gmail.com>
+
+is-extglob@2.1.1
+  NOT APPROVED
+  Terms: MIT
+  Repository: jonschlinkert/is-extglob
+  Homepage: https://github.com/jonschlinkert/is-extglob
+  Author: Jon Schlinkert (https://github.com/jonschlinkert)
+  Contributors: None listed
+
+is-glob@4.0.3
+  NOT APPROVED
+  Terms: MIT
+  Repository: micromatch/is-glob
+  Homepage: https://github.com/micromatch/is-glob
+  Author: Jon Schlinkert (https://github.com/jonschlinkert)
+  Contributors:
+    Brian Woodward (https://twitter.com/doowb)
+    Daniel Perez (https://tuvistavie.com)
+    Jon Schlinkert (http://twitter.com/jonschlinkert)
+
+is-number@7.0.0
+  NOT APPROVED
+  Terms: MIT
+  Repository: jonschlinkert/is-number
+  Homepage: https://github.com/jonschlinkert/is-number
+  Author: Jon Schlinkert (https://github.com/jonschlinkert)
+  Contributors:
+    Jon Schlinkert (http://twitter.com/jonschlinkert)
+    Olsten Larck (https://i.am.charlike.online)
+    Rouven Weßling (www.rouvenwessling.de)
+
+lodash@4.18.1
+  NOT APPROVED
+  Terms: MIT
+  Repository: lodash/lodash
+  Homepage: https://lodash.com/
+  Author: John-David Dalton <john.david.dalton@gmail.com>
+  Contributors:
+    John-David Dalton <john.david.dalton@gmail.com>
+    Mathias Bynens <mathias@qiwi.be>
+
+merge2@1.4.1
+  NOT APPROVED
+  Terms: MIT
+  Repository: git@github.com:teambition/merge2.git
+  Homepage: https://github.com/teambition/merge2
+  Author: None listed
+  Contributors: None listed
+
+micromatch@4.0.8
+  NOT APPROVED
+  Terms: MIT
+  Repository: micromatch/micromatch
+  Homepage: https://github.com/micromatch/micromatch
+  Author: Jon Schlinkert (https://github.com/jonschlinkert)
+  Contributors:
+    (https://github.com/DianeLooney)
+    Amila Welihinda (amilajack.com)
+    Bogdan Chadkin (https://github.com/TrySound)
+    Brian Woodward (https://twitter.com/doowb)
+    Devon Govett (http://badassjs.com)
+    Elan Shanker (https://github.com/es128)
+    Fabrício Matté (https://ultcombo.js.org)
+    Jon Schlinkert (http://twitter.com/jonschlinkert)
+    Martin Kolárik (https://kolarik.sk)
+    Olsten Larck (https://i.am.charlike.online)
+    Paul Miller (paulmillr.com)
+    Tom Byrer (https://github.com/tomByrer)
+    Tyler Akins (http://rumkin.com)
+    Peter Bright <drpizza@quiscalusmexicanus.org> (https://github.com/drpizza)
+    Kuba Juszczyk (https://github.com/ku8ar)
+
+objectorarray@1.0.5
+  NOT APPROVED
+  Terms: ISC
+  Repository: git+https://github.com/ZhouHansen/objectnotnull.git
+  Homepage: https://github.com/ZhouHansen/objectnotnull#readme
+  Author: zhouhancheng <z308114274@gmail.com>
+  Contributors: None listed
+
+picomatch@2.3.2
+  NOT APPROVED
+  Terms: MIT
+  Repository: micromatch/picomatch
+  Homepage: https://github.com/micromatch/picomatch
+  Author: Jon Schlinkert (https://github.com/jonschlinkert)
+  Contributors: None listed
+
+plist@3.1.1
+  NOT APPROVED
+  Terms: MIT
+  Repository: git://github.com/TooTallNate/node-plist.git
+  Homepage: None listed
+  Author: Nathan Rajlich <nathan@tootallnate.net>
+  Contributors:
+    Hans Huebner <hans.huebner@gmail.com>
+    Pierre Metrailler
+    Mike Reinstein <reinstein.mike@gmail.com>
+    Vladimir Tsvang
+    Mathieu D'Amours
+
+queue-microtask@1.2.3
+  NOT APPROVED
+  Terms: MIT
+  Repository: git://github.com/feross/queue-microtask.git
+  Homepage: https://github.com/feross/queue-microtask
+  Author: Feross Aboukhadijeh <feross@feross.org> (https://feross.org)
+  Contributors: None listed
+
+reusify@1.1.0
+  NOT APPROVED
+  Terms: MIT
+  Repository: git+https://github.com/mcollina/reusify.git
+  Homepage: https://github.com/mcollina/reusify#readme
+  Author: Matteo Collina <hello@matteocollina.com>
+  Contributors: None listed
+
+run-parallel@1.2.0
+  NOT APPROVED
+  Terms: MIT
+  Repository: git://github.com/feross/run-parallel.git
+  Homepage: https://github.com/feross/run-parallel
+  Author: Feross Aboukhadijeh <feross@feross.org> (https://feross.org)
+  Contributors: None listed
+
+sax@1.1.4
+  NOT APPROVED
+  Terms: ISC
+  Repository: git://github.com/isaacs/sax-js.git
+  Homepage: None listed
+  Author: Isaac Z. Schlueter <i@izs.me> (http://blog.izs.me/)
+  Contributors: None listed
+
+to-regex-range@5.0.1
+  NOT APPROVED
+  Terms: MIT
+  Repository: micromatch/to-regex-range
+  Homepage: https://github.com/micromatch/to-regex-range
+  Author: Jon Schlinkert (https://github.com/jonschlinkert)
+  Contributors:
+    Jon Schlinkert (http://twitter.com/jonschlinkert)
+    Rouven Weßling (www.rouvenwessling.de)
+
+xmlbuilder@15.1.1
+  NOT APPROVED
+  Terms: MIT
+  Repository: git://github.com/oozcitak/xmlbuilder-js.git
+  Homepage: http://github.com/oozcitak/xmlbuilder-js
+  Author: Ozgur Ozcitak <oozcitak@gmail.com>
+  Contributors:
+
+
