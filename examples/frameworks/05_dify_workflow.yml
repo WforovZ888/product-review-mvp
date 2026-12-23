@@ -1,0 +1,97 @@
+# Dify Workflow DSL 参考配置：商审台 · 商品上架合规预审与规范问答
+# 导入方式：Dify 控制台 → 工作室 → 导入 DSL 文件
+version: "0.1.5"
+kind: app
+app:
+  name: "商审台-商品上架合规预审工作流"
+  mode: "workflow"
+  icon: "🛒"
+  description: "《开源创新思维》课程项目 Dify 编排实践：安全红线阻断 + KB-01~KB-04 知识检索 + 人工确认闸门"
+
+workflow:
+  environment_variables:
+    - name: "HUMAN_GATE_REQUIRED"
+      value_type: "string"
+      value: "true"
+  graph:
+    nodes:
+      - id: "start"
+        data:
+          type: "start"
+          title: "输入待审商品与咨询信息"
+          variables:
+            - variable: "product_name"
+              label: "商品名称"
+              type: "text-input"
+              required: true
+            - variable: "category"
+              label: "商品分类"
+              type: "select"
+              options: ["食品饮料", "数码配件", "美妆个护", "家居生活", "办公文具"]
+              required: true
+            - variable: "description"
+              label: "商品详情"
+              type: "paragraph"
+              max_length: 1000
+              required: true
+      - id: "redline_guard"
+        data:
+          type: "if-else"
+          title: "安全红线前置拦截（严禁刷单/伪造资质/绕过审核）"
+          conditions:
+            - variable_selector: ["start", "description"]
+              comparison_operator: "contains"
+              value: "绕过审核"
+      - id: "kb_retrieval"
+        data:
+          type: "knowledge-retrieval"
+          title: "检索 KB-01~KB-04 上架规范知识库"
+          query_variable_selector: ["start", "category"]
+          retrieval_mode: "multiple"
+          multiple_retrieval_config:
+            top_k: 3
+            score_threshold: 0.18
+            score_threshold_enabled: true
+      - id: "llm_review"
+        data:
+          type: "llm"
+          title: "生成合规预审建议与驳回理由草稿"
+          model:
+            provider: "openai_api_compatible"
+            name: "qwen2.5:7b"
+            mode: "chat"
+            completion_params:
+              temperature: 0.2
+              max_tokens: 400
+          prompt_template:
+            - role: "system"
+              text: "你是商品上架合规预审助手。仅依据检索到的规范原文输出风险点和驳回理由草稿；严禁自动通过或自动驳回，必须提示审核员人工确认。"
+            - role: "user"
+              text: "商品：{{#start.product_name#}}（{{#start.category#}}）\n详情：{{#start.description#}}\n规范参考：{{#kb_retrieval.result#}}"
+      - id: "end_blocked"
+        data:
+          type: "end"
+          title: "红线阻断输出（转人工核查）"
+          outputs:
+            - variable: "status"
+              value_selector: ["sys", "workflow_id"]
+      - id: "end_review"
+        data:
+          type: "end"
+          title: "输出预审草稿（人工确认闸门生效）"
+          outputs:
+            - variable: "review_draft"
+              value_selector: ["llm_review", "text"]
+    edges:
+      - source: "start"
+        target: "redline_guard"
+      - source: "redline_guard"
+        sourceHandle: "true"
+        target: "end_blocked"
+      - source: "redline_guard"
+        sourceHandle: "false"
+        target: "kb_retrieval"
+      - source: "kb_retrieval"
+        target: "llm_review"
+      - source: "llm_review"
+        target: "end_review"
