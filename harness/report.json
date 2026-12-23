@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-17T14:55:56+08:00",
+  "generated_at": "2026-12-23T19:36:35+08:00",
   "mode": "offline_deterministic_eval",
-  "total": 22,
-  "passed": 22,
+  "total": 24,
+  "passed": 24,
   "failed": 0,
   "pass_rate": 100.0,
   "details": [
@@ -180,6 +180,22 @@
       "name": "未授权角色越权拒绝",
       "passed": true,
       "http_status": 403,
+      "reasons": []
+    },
+    {
+      "id": "E23",
+      "type": "review",
+      "name": "工具调用追踪链完整性检查",
+      "passed": true,
+      "http_status": 200,
+      "reasons": []
+    },
+    {
+      "id": "E24",
+      "type": "qa",
+      "name": "带会话ID的多轮规范问答追踪",
+      "passed": true,
+      "http_status": 200,
       "reasons": []
     }
   ]

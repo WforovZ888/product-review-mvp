@@ -40,6 +40,7 @@ class PolicyQuestionRequest(BaseModel):
     """商品上架规范问答请求体。"""
 
     question: str = Field(..., description="需要咨询的上架或审核规范问题")
+    session_id: Optional[str] = Field(default=None, max_length=64, description="可选会话编号，用于多轮规范追问记忆")
     llm_override: Optional[LlmOverride] = Field(default=None, description="可选模型端点覆盖")
 
 
@@ -242,7 +243,12 @@ def create_app(config_path: Optional[Path] = None) -> FastAPI:
         cfg = _cfg()
         override = req.llm_override.model_dump(exclude_none=True) if req.llm_override else None
         try:
-            result = answer_policy_question(req.question, cfg, override_llm=override)
+            result = answer_policy_question(
+                req.question,
+                cfg,
+                override_llm=override,
+                session_id=req.session_id,
+            )
             return ok_response(result)
         except ValueError as exc:
             return error_response(code="INVALID_QUESTION", msg=str(exc), status_code=400)

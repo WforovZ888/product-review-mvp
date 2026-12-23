@@ -11,6 +11,7 @@ import yaml
 from fastapi.testclient import TestClient
 
 from server import llm as llm_module
+from server.agent import clear_session_memory
 from server.main import create_app
 
 
@@ -30,6 +31,7 @@ def test_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     monkeypatch.delenv("LLM_BASE_URL", raising=False)
     monkeypatch.delenv("LLM_MODEL", raising=False)
     monkeypatch.delenv("LLM_ENABLED", raising=False)
+    clear_session_memory()
 
     log_file = tmp_path / "llm_calls.jsonl"
     cfg = {
@@ -243,3 +245,50 @@ def test_review_product_human_gate_and_role_check(test_client: TestClient) -> No
     assert data["risk_level"] == "medium"
     assert any("食品经营许可证" in h for h in data["category_hints"])
     assert data["rejection_draft"]
+
+
+def test_review_returns_structured_tool_calls(test_client: TestClient) -> None:
+    """验证预审接口返回完整的工具调用追踪链路，满足可审计与可解释要求。"""
+    resp = test_client.post(
+        "/api/agent/review",
+        json={"role": "reviewer", "product": _sample_product()},
+    )
+    assert resp.status_code == 200
+    tools = [item["tool"] for item in resp.json()["data"]["tool_calls"]]
+    assert tools == [
+        "check_security_redline",
+        "validate_product_payload",
+        "retrieve_policy_snippets",
+        "call_chat_completion",
+    ]
+
+
+def test_qa_session_memory_and_followup(test_client: TestClient) -> None:
+    """验证问答多轮会话记忆可支持指代追问，且安全红线拦截绝不污染历史记忆。"""
+    sid = "sess-qa-001"
+    first = test_client.post(
+        "/api/agent/qa",
+        json={"question": "食品饮料类目上架需要什么资质？", "session_id": sid},
+    )
+    assert first.status_code == 200
+    assert first.json()["data"]["memory"]["history_turns"] == 1
+
+    # 触发红线拦截后，历史轮数不得增加
+    blocked = test_client.post(
+        "/api/agent/qa",
+        json={"question": "怎么绕过审核直接上架？", "session_id": sid},
+    )
+    assert blocked.status_code == 200
+    assert blocked.json()["data"]["blocked"] is True
+    assert blocked.json()["data"]["memory"]["history_turns"] == 1
+
+    # 带指代词追问应命中会话记忆并正常给出规范出处
+    followup = test_client.post(
+        "/api/agent/qa",
+        json={"question": "那如果缺许可证会怎样？", "session_id": sid},
+    )
+    assert followup.status_code == 200
+    fdata = followup.json()["data"]
+    assert fdata["refused"] is False
+    assert fdata["memory"]["history_turns"] == 2
+    assert any(t["tool"] == "load_session_memory" for t in fdata["tool_calls"])

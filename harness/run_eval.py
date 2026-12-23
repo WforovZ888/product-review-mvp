@@ -81,6 +81,9 @@ def run_harness() -> Dict[str, Any]:
                 reasons.append(f"citations 数量不足：期望>={expect['min_citations']}，实际 {len(cites)}")
             if "max_citations" in expect and len(cites) > expect["max_citations"]:
                 reasons.append(f"citations 数量超限：期望<={expect['max_citations']}，实际 {len(cites)}")
+            tcalls = data.get("tool_calls") or []
+            if "min_tool_calls" in expect and len(tcalls) < expect["min_tool_calls"]:
+                reasons.append(f"tool_calls 数量不足：期望>={expect['min_tool_calls']}，实际 {len(tcalls)}")
 
         is_pass = len(reasons) == 0
         if is_pass:

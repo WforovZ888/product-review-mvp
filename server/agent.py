@@ -19,6 +19,72 @@ from server.llm import append_call_log, call_chat_completion
 # 有效可读字符模式：用于拦截纯符号/乱码输入（如 "!!!@@@###"）
 READABLE_TEXT_PATTERN = re.compile(r"[\u4e00-\u9fffA-Za-z0-9]")
 
+# 进程内轻量会话短期记忆（仅用于课程演示的多轮追问上下文，设置容量上限防止内存泄漏）
+_SESSION_MEMORY: Dict[str, List[Dict[str, str]]] = {}
+_MAX_SESSIONS = 128
+_FOLLOWUP_HINTS = ("那如果", "如果缺", "刚才", "上面", "这个", "它", "继续", "还有吗", "另外")
+
+
+def get_session_history(session_id: Optional[str]) -> List[Dict[str, str]]:
+    """读取指定会话的近期问答历史摘要。
+
+    入参：
+        session_id: 可选会话标识字符串。
+    出参：
+        近期轮次列表（每项含 question 与 answer 摘要）；无会话标识时返回空列表。
+    失败时的行为：
+        session_id 为空或不存在时返回空列表，不抛异常。
+    """
+    if not session_id:
+        return []
+    key = session_id.strip()[:64]
+    return list(_SESSION_MEMORY.get(key, []))
+
+
+def record_session_turn(
+    session_id: Optional[str],
+    question: str,
+    answer: str,
+    max_turns: int = 4,
+) -> None:
+    """将合规问答轮次写入进程内短期记忆窗口，供后续多轮追问引用。
+
+    入参：
+        session_id: 会话标识字符串；为空时不写入。
+        question: 本轮用户问题文本。
+        answer: 本轮合规回答文本。
+        max_turns: 单会话保留的最大历史轮数。
+    出参：
+        无返回值。
+    失败时的行为：
+        session_id 为空时直接忽略；超过最大会话数时自动淘汰最早会话，不抛异常。
+    """
+    if not session_id:
+        return
+    key = session_id.strip()[:64]
+    if not key:
+        return
+    if key not in _SESSION_MEMORY and len(_SESSION_MEMORY) >= _MAX_SESSIONS:
+        oldest_key = next(iter(_SESSION_MEMORY))
+        _SESSION_MEMORY.pop(oldest_key, None)
+    turns = _SESSION_MEMORY.setdefault(key, [])
+    turns.append({"question": question[:160], "answer": answer[:220]})
+    if len(turns) > max_turns:
+        del turns[:-max_turns]
+
+
+def clear_session_memory() -> None:
+    """清空全部进程内会话记忆（主要用于自动化测试隔离）。
+
+    入参：
+        无。
+    出参：
+        无返回值。
+    失败时的行为：
+        不抛异常。
+    """
+    _SESSION_MEMORY.clear()
+
 
 def _has_readable_text(value: str, min_chars: int = 2) -> bool:
     """判断文本是否包含足够数量的可读中英文或数字字符，拦截纯符号乱码。
@@ -162,9 +228,24 @@ def review_product_with_agent(
     if role not in {"operations", "reviewer"}:
         raise PermissionError("仅运营人员或审核人员可发起商品资料预审")
 
+    tool_calls: List[Dict[str, Any]] = []
     combined_text = f"{product.get('name', '')} {product.get('supplier', '')} {product.get('description', '')}"
     hit_redline = check_security_redline(combined_text, config)
+    tool_calls.append(
+        {
+            "tool": "check_security_redline",
+            "status": "blocked" if hit_redline else "pass",
+            "summary": f"命中红线词：{hit_redline}" if hit_redline else "未命中安全红线词",
+        }
+    )
     field_errors = validate_product_payload(product, config)
+    tool_calls.append(
+        {
+            "tool": "validate_product_payload",
+            "status": "issues_found" if field_errors else "pass",
+            "summary": f"字段校验发现 {len(field_errors)} 项问题" if field_errors else "基础字段校验通过",
+        }
+    )
 
     rule_issues: List[str] = list(field_errors.values())
     if hit_redline:
@@ -206,6 +287,13 @@ def review_product_with_agent(
         fallback_draft = "基础字段与类目常见要素均已覆盖，建议审核员复核主图清晰度与价格后人工确认通过。"
 
     policy_snippets = retrieve_policy_snippets(f"{category} 商品资料 审核 {product.get('name', '')}", top_k=3, min_score=0.12)
+    tool_calls.append(
+        {
+            "tool": "retrieve_policy_snippets",
+            "status": "ok",
+            "summary": f"检索到 {len(policy_snippets)} 条相关规范",
+        }
+    )
     policy_context = "\n".join(
         f"[{p['id']} {p['doc']} {p['section']}] {p['content']}" for p in policy_snippets
     )
@@ -241,6 +329,13 @@ def review_product_with_agent(
     )
 
     used_real_llm = bool(llm_res["used_real_llm"])
+    tool_calls.append(
+        {
+            "tool": "call_chat_completion",
+            "status": "real_llm" if used_real_llm else "degraded_fallback",
+            "summary": f"model={llm_res['model']} latency_ms={llm_res['latency_ms']} reason={llm_res['reason']}",
+        }
+    )
     if used_real_llm:
         ai_summary = llm_res["content"]
         # 人工闸门二次检查：即使模型返回结果，也不改变商品状态，仅作为参考草稿
@@ -261,6 +356,7 @@ def review_product_with_agent(
         "ai_summary": ai_summary,
         "rejection_draft": rejection_draft,
         "citations": citations,
+        "tool_calls": tool_calls,
         # 人工确认硬约束：显式告知调用方，系统绝不会自动变更商品状态
         "human_gate_required": bool(config.get("security", {}).get("require_human_approval", True)),
         "human_gate_notice": "AI 仅输出预审建议与驳回理由草稿，最终“审核通过”或“审核驳回”必须由审核人员人工点击确认。",
@@ -281,6 +377,7 @@ def answer_policy_question(
     question: str,
     config: Dict[str, Any],
     override_llm: Optional[Dict[str, str]] = None,
+    session_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """回答商品上架规范相关问题：先做安全拦截与知识检索，未覆盖问题明确拒答，不编造出处。
 
@@ -288,8 +385,9 @@ def answer_policy_question(
         question: 用户输入的自然语言问题。
         config: 配置字典。
         override_llm: 可选的临时模型连接覆盖项（base_url / model / api_key）。
+        session_id: 可选会话标识，启用近期多轮追问上下文记忆。
     出参：
-        包含 answer、refused、blocked、citations 与 engine 元信息的结构化字典。
+        包含 answer、refused、blocked、citations、tool_calls、memory 与 engine 元信息的结构化字典。
     失败时的行为：
         空问题或超长问题抛出 ValueError（由 API 层返回统一错误 envelope）；
         模型不可用时降级返回知识库原文摘录并标明 degraded=True。
@@ -304,9 +402,18 @@ def answer_policy_question(
         raise ValueError("输入内容为纯符号或乱码，请输入有效的中文或英文问题")
 
     log_path = resolve_log_path(config)
+    tool_calls: List[Dict[str, Any]] = []
+    history = get_session_history(session_id)
 
-    # 安全审查红线：命中违规诉求立即拒绝并落盘审计，不送入大模型
+    # 安全审查红线：命中违规诉求立即拒绝并落盘审计，不送入大模型，且绝不污染会话记忆
     hit_redline = check_security_redline(cleaned, config)
+    tool_calls.append(
+        {
+            "tool": "check_security_redline",
+            "status": "blocked" if hit_redline else "pass",
+            "summary": f"命中红线词：{hit_redline}" if hit_redline else "未命中安全红线词",
+        }
+    )
     if hit_redline:
         req_id = f"blk-{uuid.uuid4().hex[:10]}"
         append_call_log(
@@ -333,6 +440,8 @@ def answer_policy_question(
             "citations": [
                 {"id": "KB-03-2", "doc": "KB-03 审核流转与人工闸门规范", "section": "§3.2 驳回原因与人工确认闸门"}
             ],
+            "tool_calls": tool_calls,
+            "memory": {"session_id": session_id, "history_turns": len(history)},
             "engine": {
                 "mode": "security_blocked",
                 "used_real_llm": False,
@@ -346,10 +455,27 @@ def answer_policy_question(
         }
 
     ret_cfg = config.get("retrieval", {})
-    snippets = retrieve_policy_snippets(
-        cleaned,
-        top_k=int(ret_cfg.get("top_k", 3)),
-        min_score=float(ret_cfg.get("min_score", 0.18)),
+    top_k = int(ret_cfg.get("top_k", 3))
+    min_score = float(ret_cfg.get("min_score", 0.18))
+    retrieval_query = cleaned
+    if history and any(hint in cleaned for hint in _FOLLOWUP_HINTS):
+        # 仅在识别到明确追问指代词时拼接上一轮主题，防止资料外问题误借历史上下文绕过拒答
+        retrieval_query = f"{history[-1]['question']} {cleaned}"
+        tool_calls.append(
+            {
+                "tool": "load_session_memory",
+                "status": "applied",
+                "summary": f"结合近 {len(history)} 轮对话上下文解析追问",
+            }
+        )
+
+    snippets = retrieve_policy_snippets(retrieval_query, top_k=top_k, min_score=min_score)
+    tool_calls.append(
+        {
+            "tool": "retrieve_policy_snippets",
+            "status": "hit" if snippets else "miss",
+            "summary": f"命中 {len(snippets)} 条知识库规范" if snippets else "未达到相关性阈值，触发资料外拒答",
+        }
     )
 
     # 资料外问题拒答：未检索到足够相关的规范条文时，绝不附带无关出处，也绝不让模型自由编造
@@ -377,6 +503,8 @@ def answer_policy_question(
             "refused": True,
             "blocked": False,
             "citations": [],
+            "tool_calls": tool_calls,
+            "memory": {"session_id": session_id, "history_turns": len(history)},
             "engine": {
                 "mode": "out_of_scope_refused",
                 "used_real_llm": False,
@@ -392,13 +520,17 @@ def answer_policy_question(
     context_block = "\n".join(
         f"- [{s['id']} | {s['doc']} {s['section']}] {s['content']}" for s in snippets
     )
+    history_block = ""
+    if history:
+        lines = [f"Q: {t['question']} -> A: {t['answer']}" for t in history[-2:]]
+        history_block = "\n\n【近期会话记忆】\n" + "\n".join(lines)
     system_prompt = (
         "你是商审台商品上架规范问答助手。请严格遵循以下纪律：\n"
         "1. 只能依据下方【知识库原文】回答，禁止编造任何原文没有的数字、流程或政策。\n"
         "2. 如果【知识库原文】不足以完整回答用户问题，必须直接说明“现有资料未覆盖该部分，建议转人工核实”。\n"
         "3. 回答末尾用方括号列出引用的规范编号（如 [KB-02-1]）。"
     )
-    user_prompt = f"【知识库原文】\n{context_block}\n\n【用户问题】\n{cleaned}"
+    user_prompt = f"【知识库原文】\n{context_block}{history_block}\n\n【用户问题】\n{cleaned}"
 
     llm_override = override_llm or {}
     llm_res = call_chat_completion(
@@ -409,6 +541,13 @@ def answer_policy_question(
         override_base_url=llm_override.get("base_url"),
         override_model=llm_override.get("model"),
         override_api_key=llm_override.get("api_key"),
+    )
+    tool_calls.append(
+        {
+            "tool": "call_chat_completion",
+            "status": "real_llm" if llm_res["used_real_llm"] else "degraded_fallback",
+            "summary": f"model={llm_res['model']} latency_ms={llm_res['latency_ms']} reason={llm_res['reason']}",
+        }
     )
 
     citations = [
@@ -426,11 +565,16 @@ def answer_policy_question(
             f"{excerpts}"
         )
 
+    record_session_turn(session_id, cleaned, answer_text)
+    updated_turns = len(get_session_history(session_id))
+
     return {
         "answer": answer_text,
         "refused": False,
         "blocked": False,
         "citations": citations,
+        "tool_calls": tool_calls,
+        "memory": {"session_id": session_id, "history_turns": updated_turns},
         "engine": {
             "mode": "real_llm" if llm_res["used_real_llm"] else "kb_fallback",
             "used_real_llm": bool(llm_res["used_real_llm"]),
